@@ -98,6 +98,10 @@ if [ "$tag" != "lake-cache-$key" ]; then
 fi
 commit="$(sed -n 's/^commit //p' <<<"$manifest")"
 
+if grep -q '^notbuilt ' <<<"$manifest"; then
+  log "packages not built (and not in the cache): $(sed -n 's/^notbuilt \([^ ]*\) .*/\1/p' <<<"$manifest" | paste -sd' ')"
+fi
+
 stamp="$root/.lake/lake-cache-stamp"
 stamp_value="$tag $(sha256sum <<<"$manifest" | cut -c1-64)"
 if ! $force && [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$stamp_value" ]; then
